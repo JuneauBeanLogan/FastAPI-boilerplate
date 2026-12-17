@@ -201,6 +201,7 @@ def test_this_shutdown_waits_for_the_queue_leg_as_well_as_the_delivery():
     assert lifecycle.DRAIN_SECONDS == BROKER_CONNECT_SECONDS + handover.DRAIN_SECONDS
 
 
+@pytest.mark.xdist_group("rabbitmq")
 async def test_an_enqueue_while_the_app_runs_reaches_the_broker(rabbitmq_broker: AsyncBroker):
     """The message waits in the queue a worker of this project reads."""
     task = _task(rabbitmq_broker, "tests.enqueued_while_running")
@@ -213,6 +214,7 @@ async def test_an_enqueue_while_the_app_runs_reaches_the_broker(rabbitmq_broker:
     assert "tests.enqueued_while_running" in await _drained_task_names(PUBLISHED_QUEUE)
 
 
+@pytest.mark.xdist_group("rabbitmq")
 async def test_the_broker_is_closed_when_the_app_stops(rabbitmq_broker: AsyncBroker):
     task = _task(rabbitmq_broker, "tests.enqueued_after_shutdown")
     lifespan = _app_lifespan()
@@ -224,6 +226,7 @@ async def test_the_broker_is_closed_when_the_app_stops(rabbitmq_broker: AsyncBro
         await task.kiq()
 
 
+@pytest.mark.xdist_group("rabbitmq")
 async def test_readiness_reports_the_connection_the_running_app_holds(rabbitmq_broker: AsyncBroker):
     """Ready while the app runs, unavailable once it has stopped."""
     lifespan = _app_lifespan()
@@ -235,6 +238,7 @@ async def test_readiness_reports_the_connection_the_running_app_holds(rabbitmq_b
         await broker_is_reachable()
 
 
+@pytest.mark.xdist_group("rabbitmq")
 @pytest.mark.filterwarnings("ignore::ResourceWarning")
 async def test_readiness_follows_a_connection_the_server_dropped(rabbitmq, rabbitmq_broker: AsyncBroker):
     """A connection RabbitMQ closed reads as unavailable until aio-pika has reconnected."""
@@ -250,6 +254,7 @@ async def test_readiness_follows_a_connection_the_server_dropped(rabbitmq, rabbi
         await _readiness_turns(ready=True)
 
 
+@pytest.mark.xdist_group("rabbitmq")
 async def test_a_worker_process_leaves_the_broker_to_the_taskiq_cli(rabbitmq_broker: AsyncBroker):
     """The worker's own startup opens the connection; the app's would open a second one."""
     task = _task(rabbitmq_broker, "tests.enqueued_from_a_worker")

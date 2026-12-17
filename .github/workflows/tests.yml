@@ -1,6 +1,9 @@
 name: Tests
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,10 +26,15 @@ jobs:
       - name: Sync workspace
         run: uv sync --all-packages --all-extras --locked --python 3.11
 
+      - name: Runner CPU count
+        run: |
+          cd backend
+          uv run --no-sync python -c "import psutil; print('cpu_count:', psutil.cpu_count(False), psutil.cpu_count(True))"
+
       - name: Pytest (backend)
         # --no-sync skips uv run's implicit sync: the step above already installed
         # every member and extra, and skipping it keeps each step from re-resolving.
-        run: cd backend && uv run --no-sync pytest
+        run: cd backend && uv run --no-sync pytest -n logical --dist loadgroup
         env:
           ENVIRONMENT: local
           SECRET_KEY: test-secret-key-for-testing-only
@@ -35,6 +43,7 @@ jobs:
         run: cd cli && uv run --no-sync pytest
 
   removal-drills:
+    if: github.ref != 'refs/heads/ci/xdist-docker-verify'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

@@ -66,6 +66,7 @@ markers = [
     "integration: Integration tests that may require external services",
     "asyncio: Tests that use asyncio",
     "slow: marks tests as slow running",
+    "xdist_group: group tests onto a single pytest-xdist worker",
 ]
 
 [tool.mypy]

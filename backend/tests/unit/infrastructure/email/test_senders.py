@@ -82,6 +82,7 @@ async def test_the_console_sender_logs_the_message(caplog):
     assert LINK in caplog.text
 
 
+@pytest.mark.xdist_group("mailpit")
 async def test_the_smtp_sender_delivers_the_message(mailpit: MailpitContainer):
     await _send_the_reset_email(_smtp_sender(mailpit, starttls=False))
 
@@ -94,6 +95,7 @@ async def test_the_smtp_sender_delivers_the_message(mailpit: MailpitContainer):
     assert LINK in delivered["Text"]
 
 
+@pytest.mark.xdist_group("mailpit")
 async def test_starttls_will_not_talk_to_a_server_it_cannot_verify(mailpit: MailpitContainer):
     """The container's certificate is self-signed, which is what a stranger's looks like."""
     with pytest.raises(ssl.SSLCertVerificationError):
